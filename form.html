@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration Form</title>
+<style>
+  :root{
+    --ink:#3C3633;
+    --taupe:#747264;
+    --bg:#ECE8E0;
+    --bg-deep:#E4DFD5;
+    --line:#D3CDBF;
+    --err:#A14A40;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--ink);color:var(--bg)}
+
+  .page{max-width:620px;margin:0 auto;padding:56px 24px 80px}
+
+  /* header */
+  .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:14px}
+  .head h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;letter-spacing:-.01em}
+  .head span{color:var(--taupe);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+  .lede{color:var(--taupe);margin:18px 0 40px;max-width:52ch}
+  .lede em{color:var(--ink);font-style:italic;font-family:Georgia,serif}
+
+  /* form */
+  .row{margin-bottom:24px}
+  .row label{
+    display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--taupe);margin-bottom:8px;
+  }
+  .row label i{color:var(--ink);font-style:normal} /* required mark */
+  .row input, .row select{
+    width:100%;
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:12px 14px;
+    font:inherit;color:var(--ink);
+    outline:none;
+    transition:border-color .2s, background .2s;
+    appearance:none;
+  }
+  .row select{cursor:pointer}
+  .row input::placeholder{color:#A8A296}
+  .row input:hover, .row select:hover{border-color:var(--taupe)}
+  .row input:focus, .row select:focus{border-color:var(--ink);background:rgba(60,54,51,.03)}
+  .select-wrap{position:relative}
+  .select-wrap::after{
+    content:"";position:absolute;right:16px;top:50%;
+    border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--taupe);
+    transform:translateY(-50%);pointer-events:none;
+  }
+  .err{
+    display:none;font-size:12.5px;color:var(--err);margin-top:6px;
+  }
+  .row.invalid input, .row.invalid select{border-color:var(--err)}
+  .row.invalid .err{display:block}
+  .row.ok input, .row.ok select{border-color:var(--taupe)}
+
+  /* split name row */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:520px){.two{grid-template-columns:1fr}}
+
+  /* password hint */
+  .hint{font-size:12px;color:var(--taupe);margin-top:6px}
+  .hint.weak{color:var(--err)}
+  .hint.strong{color:var(--ink)}
+
+  /* terms */
+  .terms{
+    display:flex;gap:12px;align-items:flex-start;
+    margin:8px 0 32px;cursor:pointer;user-select:none;
+  }
+  .terms input{width:15px;height:15px;accent-color:var(--ink);margin-top:3px;cursor:pointer;flex:0 0 15px}
+  .terms p{font-size:13.5px;color:var(--taupe)}
+  .terms p b{color:var(--ink);font-weight:500}
+  .terms.missing p{color:var(--err)}
+
+  /* submit */
+  .submit{
+    width:100%;
+    background:var(--ink);color:var(--bg);
+    border:1px solid var(--ink);border-radius:6px;
+    padding:14px;font:inherit;font-weight:500;letter-spacing:.02em;
+    cursor:pointer;transition:background .2s, transform .1s;
+  }
+  .submit:hover{background:#2E2927}
+  .submit:active{transform:translateY(1px)}
+
+  .note{font-size:12px;color:var(--taupe);margin-top:16px;text-align:center}
+
+  /* footer rule */
+  .foot{margin-top:64px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;font-size:12px;color:var(--taupe)}
+
+  /* confirmation (replaces form inline) */
+  .confirm{display:none;margin-top:8px}
+  .confirm .tick{
+    width:44px;height:44px;border:1px solid var(--ink);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;margin:32px 0 24px;
+    font-size:20px;
+  }
+  .confirm h2{font-family:Georgia,serif;font-weight:400;font-size:24px;margin-bottom:10px}
+  .confirm p{color:var(--taupe);max-width:48ch}
+  .confirm .ref{
+    display:inline-block;margin-top:20px;font-size:13px;color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:10px 16px;letter-spacing:.06em;
+  }
+  .confirm .ref b{font-weight:600}
+  .again{
+    margin-top:28px;background:none;border:none;color:var(--taupe);
+    font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .again:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="head">
+    <h1>Student Registration</h1>
+    <span>FSD · 2026</span>
+  </div>
+
+  <p class="lede">Fill in your details below to register for the Full Stack Development evaluation. Fields marked <em>are required</em> — everything else is optional.</p>
+
+  <form id="form" novalidate>
+
+    <div class="two">
+      <div class="row" data-f="first">
+        <label>First name <i>*</i></label>
+        <input type="text" id="first" autocomplete="off">
+        <p class="err">Please enter your first name.</p>
+      </div>
+      <div class="row" data-f="last">
+        <label>Last name <i>*</i></label>
+        <input type="text" id="last" autocomplete="off">
+        <p class="err">Please enter your last name.</p>
+      </div>
+    </div>
+
+    <div class="row" data-f="usn">
+      <label>University seat number (USN) <i>*</i></label>
+      <input type="text" id="usn" autocomplete="off">
+      <p class="err">Format: 3 letters, year, branch code, then your number.</p>
+    </div>
+
+    <div class="row" data-f="email">
+      <label>Email <i>*</i></label>
+      <input type="email" id="email" autocomplete="off">
+      <p class="err">Please enter a valid email address.</p>
+    </div>
+
+    <div class="row" data-f="dept">
+      <label>Department <i>*</i></label>
+      <div class="select-wrap">
+        <select id="dept">
+          <option value="" disabled selected>Choose one…</option>
+          <option>Computer Science</option>
+          <option>Information Technology</option>
+          <option>Electronics &amp; Communication</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+        </select>
+      </div>
+      <p class="err">Please choose your department.</p>
+    </div>
+
+    <div class="row" data-f="pass">
+      <label>Password <i>*</i></label>
+      <input type="password" id="pass">
+      <p class="err">Password must be at least 8 characters.</p>
+      <p class="hint" id="hint">Use a mix of letters and numbers.</p>
+    </div>
+
+    <label class="terms" id="termsRow">
+      <input type="checkbox" id="agree">
+      <p>I confirm the above details are correct and I understand this registration covers <b>all three submissions</b> for the evaluation.</p>
+    </label>
+
+    <button type="submit" class="submit" id="submitBtn">Submit registration</button>
+    <p class="note">You'll get a confirmation number once you submit.</p>
+  </form>
+
+  <div class="confirm" id="confirm">
+    <div class="tick">✓</div>
+    <h2>Registration received.</h2>
+    <p id="confirmText">Keep this reference number for your records — you'll need it when submitting your builds.</p>
+    <div class="ref">Reference&nbsp;&nbsp;<b id="refNo">FSD-2026-0000</b></div>
+    <br>
+    <button class="again" id="again">Register another student</button>
+  </div>
+
+  <div class="foot">
+    <span>Student Registration Form</span>
+    <span>FSD Test · 2026</span>
+  </div>
+
+</div>
+
+<script>
+  const form = document.getElementById('form');
+
+  const validators = {
+    first: v => v.trim().length >= 2,
+    last:  v => v.trim().length >= 1,
+    usn:   v => /^[A-Za-z]{3}\d{2}[A-Za-z]{2}\d{3,4}$/.test(v.trim()),
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+    dept:  v => v !== '',
+    pass:  v => v.length >= 8
+  };
+
+  function setRow(id, ok){
+    const row = form.querySelector('[data-f="'+id+'"]');
+    row.classList.toggle('invalid', !ok);
+    row.classList.toggle('ok', ok);
+    return ok;
+  }
+
+  ['first','last','usn','email','dept','pass'].forEach(id => {
+    const el = document.getElementById(id);
+    const check = () => setRow(id, validators[id](el.value));
+    el.addEventListener('blur', check);
+    el.addEventListener('input', () => { if (rowTouched(id)) check(); });
+    el.addEventListener('change', check);
+  });
+  function rowTouched(id){
+    const row = form.querySelector('[data-f="'+id+'"]');
+    return row.classList.contains('invalid') || row.classList.contains('ok');
+  }
+
+  /* password hint */
+  const passEl = document.getElementById('pass');
+  const hint = document.getElementById('hint');
+  passEl.addEventListener('input', () => {
+    const v = passEl.value;
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (/\d/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    hint.className = 'hint';
+    if (!v) hint.textContent = 'Use a mix of letters and numbers.';
+    else if (s <= 1) { hint.className = 'hint weak'; hint.textContent = 'Weak — make it longer and add numbers.'; }
+    else if (s === 2) { hint.textContent = 'Good enough.'; }
+    else { hint.className = 'hint strong'; hint.textContent = 'Strong password.'; }
+  });
+
+  const agree = document.getElementById('agree');
+  agree.addEventListener('change', () => document.getElementById('termsRow').classList.remove('missing'));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true, firstBad = null;
+    ['first','last','usn','email','dept','pass'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!setRow(id, validators[id](el.value))) { ok = false; if (!firstBad) firstBad = el; }
+    });
+    if (!agree.checked) { ok = false; document.getElementById('termsRow').classList.add('missing'); }
+    if (!ok) { firstBad && firstBad.focus(); return; }
+
+    const usn = document.getElementById('usn').value.trim().toUpperCase();
+    const name = document.getElementById('first').value.trim();
+    document.getElementById('refNo').textContent = 'FSD-2026-' + usn.slice(-4);
+    document.getElementById('confirmText').textContent =
+      'Thanks, ' + name + '. Keep this reference number for your records — you\'ll need it when submitting your builds.';
+
+    form.style.display = 'none';
+    document.querySelector('.lede').style.display = 'none';
+    document.getElementById('confirm').style.display = 'block';
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.row').forEach(r => r.classList.remove('invalid','ok'));
+    hint.className = 'hint'; hint.textContent = 'Use a mix of letters and numbers.';
+    document.getElementById('confirm').style.display = 'none';
+    document.querySelector('.lede').style.display = 'block';
+    form.style.display = 'block';
+  });
+</script>
+</body>
+</html>

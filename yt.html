@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Videos</title>
+<style>
+  :root{
+    --ink:#3C3633;
+    --taupe:#747264;
+    --bg:#ECE8E0;
+    --bg-deep:#E4DFD5;
+    --line:#D3CDBF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--ink);color:var(--bg)}
+  a{color:inherit}
+
+  .page{max-width:860px;margin:0 auto;padding:48px 24px 72px}
+
+  /* masthead */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+    border-bottom:1px solid var(--ink);padding-bottom:14px;flex-wrap:wrap;
+  }
+  .masthead h1{
+    font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;letter-spacing:-.01em;
+  }
+  .masthead h1 span{color:var(--taupe);font-style:italic}
+  .mast-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .search{
+    display:flex;align-items:center;gap:8px;
+    border-bottom:1px solid var(--line);padding-bottom:2px;
+    transition:border-color .2s;
+  }
+  .search:focus-within{border-color:var(--ink)}
+  .search input{
+    background:none;border:none;outline:none;font:inherit;font-size:13.5px;
+    color:var(--ink);width:180px;
+  }
+  .search input::placeholder{color:var(--taupe)}
+  .subscribe{
+    background:none;border:1px solid var(--ink);border-radius:4px;
+    font:inherit;font-size:12.5px;padding:7px 14px;cursor:pointer;
+    color:var(--ink);transition:background .2s, color .2s;
+  }
+  .subscribe:hover{background:var(--ink);color:var(--bg)}
+  .subscribe.done{background:var(--ink);color:var(--bg);cursor:default}
+
+  /* featured */
+  .featured{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;margin-top:36px;align-items:center}
+  @media (max-width:680px){.featured{grid-template-columns:1fr}}
+  .thumb-big{
+    aspect-ratio:16/9;
+    background:var(--bg-deep);
+    border:1px solid var(--line);
+    border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;position:relative;overflow:hidden;
+    transition:border-color .25s;
+  }
+  .thumb-big:hover{border-color:var(--taupe)}
+  .thumb-big .bigplay{
+    width:52px;height:52px;border-radius:50%;
+    border:1px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .25s, transform .25s;
+  }
+  .thumb-big .bigplay::after{
+    content:"";border-left:13px solid var(--ink);
+    border-top:8px solid transparent;border-bottom:8px solid transparent;
+    margin-left:4px;transition:border-left-color .25s;
+  }
+  .thumb-big:hover .bigplay{background:var(--ink);transform:scale(1.05)}
+  .thumb-big:hover .bigplay::after{border-left-color:var(--bg)}
+  .thumb-big .now{
+    position:absolute;left:14px;top:12px;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--taupe);
+  }
+  .feat-text .label{
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe);
+    display:flex;align-items:center;gap:10px;
+  }
+  .feat-text .label::after{content:"";flex:0 0 34px;height:1px;background:var(--taupe)}
+  .feat-text h2{
+    font-family:Georgia,serif;font-weight:400;font-size:clamp(24px,3.4vw,32px);
+    line-height:1.25;margin:12px 0 12px;letter-spacing:-.01em;
+  }
+  .feat-text p{color:var(--taupe);font-size:14px;max-width:44ch}
+  .feat-text .meta{margin-top:16px;font-size:12.5px;color:var(--taupe)}
+  .feat-text .meta b{color:var(--ink);font-weight:500}
+
+  /* filter bar */
+  .filters{
+    margin-top:52px;padding:14px 0;
+    border-top:1px solid var(--ink);border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .filters .count{font-size:12.5px;color:var(--taupe)}
+  .tabs{display:flex;gap:20px;flex-wrap:wrap}
+  .tab{
+    background:none;border:none;font:inherit;font-size:13px;cursor:pointer;
+    color:var(--taupe);padding:2px 0;letter-spacing:.02em;
+    border-bottom:1px solid transparent;
+    transition:color .2s, border-color .2s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+
+  /* episode rows */
+  .ep-list{margin-top:8px}
+  .ep{
+    display:grid;grid-template-columns:150px 1fr auto;gap:20px;align-items:center;
+    padding:20px 0;border-bottom:1px solid var(--line);
+    cursor:pointer;
+    animation:fade .4s ease both;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ep:hover{background:rgba(60,54,51,.025)}
+  @media (max-width:640px){
+    .ep{grid-template-columns:110px 1fr;row-gap:10px}
+    .ep-actions{grid-column:2}
+  }
+  .ep-thumb{
+    width:150px;height:84px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .ep:nth-child(6n+1) .ep-thumb{background:#DDD7CB}
+  .ep:nth-child(6n+2) .ep-thumb{background:#D6D0C2}
+  .ep:nth-child(6n+3) .ep-thumb{background:#CFC8B8}
+  .ep:nth-child(6n+4) .ep-thumb{background:#DBD3C4}
+  .ep:nth-child(6n+5) .ep-thumb{background:#D2CCBE}
+  .ep:nth-child(6n+6) .ep-thumb{background:#D9D2C6}
+  .ep-thumb .no{
+    font-family:Georgia,serif;font-size:30px;color:rgba(60,54,51,.35);
+  }
+  .ep:hover .ep-thumb .no{color:rgba(60,54,51,.55)}
+  .ep-thumb .dur{
+    position:absolute;right:6px;bottom:6px;
+    font-size:10px;color:var(--ink);background:rgba(236,232,224,.9);
+    padding:2px 6px;border-radius:3px;letter-spacing:.04em;
+  }
+  .ep-body h3{
+    font-weight:500;font-size:16px;line-height:1.4;letter-spacing:-.01em;
+  }
+  .ep-body .sub{font-size:12.5px;color:var(--taupe);margin-top:5px}
+  .ep-body .sub b{color:var(--ink);font-weight:500}
+  .ep-actions{
+    display:flex;align-items:center;gap:8px;
+  }
+  .like{
+    display:flex;align-items:center;gap:7px;
+    background:none;border:1px solid var(--line);border-radius:4px;
+    font:inherit;font-size:12px;color:var(--taupe);
+    padding:6px 12px;cursor:pointer;
+    transition:border-color .2s, color .2s;
+  }
+  .like:hover{border-color:var(--taupe);color:var(--ink)}
+  .like.on{border-color:var(--ink);color:var(--ink)}
+  .like svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .like.on svg{fill:var(--ink);stroke:var(--ink)}
+  .play-sm{
+    background:none;border:1px solid var(--ink);border-radius:4px;
+    font:inherit;font-size:12px;padding:6px 14px;cursor:pointer;color:var(--ink);
+    transition:background .2s, color .2s;
+  }
+  .play-sm:hover{background:var(--ink);color:var(--bg)}
+
+  .empty{display:none;text-align:center;color:var(--taupe);padding:48px 0;font-size:13.5px;font-style:italic;font-family:Georgia,serif}
+
+  /* footer */
+  .foot{
+    margin-top:64px;border-top:1px solid var(--ink);padding-top:16px;
+    display:flex;justify-content:space-between;font-size:12px;color:var(--taupe);flex-wrap:wrap;gap:8px;
+  }
+
+  /* player dialog */
+  dialog{
+    border:none;padding:0;background:var(--bg);color:var(--ink);
+    width:min(680px,92vw);border-radius:8px;
+    box-shadow:0 30px 80px rgba(0,0,0,.35);
+  }
+  dialog::backdrop{background:rgba(60,54,51,.5)}
+  .player-inner{padding:28px}
+  .player-inner .now{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe)}
+  .player-inner h3{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:10px 0 22px}
+  .fake-screen{
+    aspect-ratio:16/9;background:var(--bg-deep);border:1px solid var(--line);border-radius:6px;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+  }
+  .bars{display:flex;gap:4px;align-items:flex-end;height:34px}
+  .bars i{width:4px;background:var(--taupe);border-radius:2px;animation:eq 1.1s ease-in-out infinite}
+  .bars i:nth-child(1){height:40%;animation-delay:0s}
+  .bars i:nth-child(2){height:80%;animation-delay:.15s}
+  .bars i:nth-child(3){height:55%;animation-delay:.3s}
+  .bars i:nth-child(4){height:90%;animation-delay:.45s}
+  .bars i:nth-child(5){height:45%;animation-delay:.6s}
+  @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+  .progress{height:3px;background:var(--line);border-radius:99px;margin-top:18px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:var(--taupe);animation:prog 6s linear forwards}
+  @keyframes prog{to{width:100%}}
+  .player-foot{
+    display:flex;justify-content:space-between;align-items:center;margin-top:16px;
+    font-size:12px;color:var(--taupe);
+  }
+  .player-foot button{
+    background:none;border:none;font:inherit;font-size:12.5px;color:var(--ink);
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="masthead">
+    <h1>Course Videos <span>— FSD Series</span></h1>
+    <div class="mast-right">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#747264" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="search" placeholder="Search episodes…">
+      </div>
+      <button class="subscribe" id="subBtn">Follow series</button>
+    </div>
+  </div>
+
+  <!-- featured -->
+  <section class="featured">
+    <div class="thumb-big" id="featPlay">
+      <span class="now">Now playing · 62%</span>
+      <span class="bigplay"></span>
+    </div>
+    <div class="feat-text">
+      <span class="label">Featured · Episode 01</span>
+      <h2>HTML Foundations — write your first page, properly.</h2>
+      <p>Start here. Semantic tags, document structure, and the habits that keep code readable long after the assignment is done.</p>
+      <p class="meta"><b>23 min</b> · Published this week · <b id="featViews">128K views</b></p>
+    </div>
+  </section>
+
+  <!-- filters -->
+  <div class="filters">
+    <span class="count" id="count">Showing 6 episodes</span>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-f="all">All</button>
+      <button class="tab" data-f="html">HTML</button>
+      <button class="tab" data-f="css">CSS</button>
+      <button class="tab" data-f="js">JavaScript</button>
+      <button class="tab" data-f="design">Design</button>
+    </div>
+  </div>
+
+  <!-- list -->
+  <section class="ep-list" id="list"></section>
+  <div class="empty" id="empty">Nothing matches that search — try another word.</div>
+
+  <div class="foot">
+    <span>Course Videos · Full Stack Development</span>
+    <span>2026</span>
+  </div>
+</div>
+
+<!-- player -->
+<dialog id="player">
+  <div class="player-inner">
+    <span class="now">Now playing</span>
+    <h3 id="pTitle">HTML Foundations</h3>
+    <div class="fake-screen"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="progress"><i></i></div>
+    <div class="player-foot">
+      <span id="pMeta">EP.01 · 23:10 · 1080p</span>
+      <button id="closePlayer">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const episodes = [
+    {id:1, t:'HTML Foundations — write your first page, properly.', by:'FSD Academy', v:'128K', likes:842, dur:'23:10', cat:'html'},
+    {id:2, t:'CSS Minimalism — dark interfaces that breathe.', by:'FSD Academy', v:'96K', likes:611, dur:'31:44', cat:'css'},
+    {id:3, t:'JavaScript basics — the DOM in plain English.', by:'FSD Academy', v:'154K', likes:1024, dur:'42:08', cat:'js'},
+    {id:4, t:'Flexbox & grid — layouts without tears.', by:'FSD Academy', v:'87K', likes:498, dur:'28:57', cat:'css'},
+    {id:5, t:'Design taste — why some sites just feel better.', by:'FSD Academy', v:'211K', likes:1873, dur:'18:26', cat:'design'},
+    {id:6, t:'JavaScript events — make it interactive.', by:'FSD Academy', v:'73K', likes:405, dur:'35:12', cat:'js'},
+  ];
+  const liked = new Set();
+  const listEl = document.getElementById('list');
+  const emptyEl = document.getElementById('empty');
+  const countEl = document.getElementById('count');
+  let cat = 'all', q = '';
+
+  function render(){
+    const items = episodes.filter(e =>
+      (cat === 'all' || e.cat === cat) &&
+      (e.t.toLowerCase().includes(q))
+    );
+    countEl.textContent = 'Showing ' + items.length + (items.length === 1 ? ' episode' : ' episodes');
+    emptyEl.style.display = items.length ? 'none' : 'block';
+    listEl.innerHTML = items.map((e, i) => `
+      <article class="ep" data-id="${e.id}" style="animation-delay:${i*0.05}s">
+        <div class="ep-thumb"><span class="no">${String(e.id).padStart(2,'0')}</span><span class="dur">${e.dur}</span></div>
+        <div class="ep-body">
+          <h3>${e.t}</h3>
+          <p class="sub"><b>${e.by}</b> · ${e.cat.toUpperCase()} · ${e.v} views</p>
+        </div>
+        <div class="ep-actions">
+          <button class="like ${liked.has(e.id) ? 'on' : ''}" data-like="${e.id}" aria-label="Like">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9.2C.6 8.4 2.7 5 6.2 5c2 0 3.6 1.1 4.6 2.7h2.4C14.2 6.1 15.8 5 17.8 5c3.5 0 5.6 3.4 4.2 6.8C19.5 16.3 12 21 12 21z"/></svg>
+            <span>${e.likes + (liked.has(e.id) ? 1 : 0)}</span>
+          </button>
+          <button class="play-sm" data-play="${e.id}">Play</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  listEl.addEventListener('click', e => {
+    const likeBtn = e.target.closest('[data-like]');
+    if (likeBtn){
+      const id = +likeBtn.dataset.like;
+      liked.has(id) ? liked.delete(id) : liked.add(id);
+      render();
+      return;
+    }
+    const playBtn = e.target.closest('[data-play]');
+    const row = e.target.closest('.ep');
+    if (playBtn || row) openPlayer(+(playBtn ? playBtn.dataset.play : row.dataset.id));
+  });
+
+  document.getElementById('tabs').addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (!t) return;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    cat = t.dataset.f;
+    render();
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    q = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  const subBtn = document.getElementById('subBtn');
+  subBtn.addEventListener('click', () => {
+    subBtn.classList.add('done');
+    subBtn.textContent = 'Following ✓';
+  });
+
+  /* player */
+  const player = document.getElementById('player');
+  function openPlayer(id){
+    const e = episodes.find(x => x.id === id);
+    document.getElementById('pTitle').textContent = e.t;
+    document.getElementById('pMeta').textContent = `EP.${String(e.id).padStart(2,'0')} · ${e.dur} · 1080p`;
+    const bar = player.querySelector('.progress i');
+    bar.style.animation = 'none'; void bar.offsetHeight; bar.style.animation = '';
+    player.showModal();
+  }
+  document.getElementById('closePlayer').addEventListener('click', () => player.close());
+  document.getElementById('featPlay').addEventListener('click', () => openPlayer(1));
+
+  render();
+</script>
+</body>
+</html>
